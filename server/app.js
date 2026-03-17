@@ -13,6 +13,7 @@ require('dotenv').config();
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const propertyRoutes = require('./routes/properties');
+const notesRoutes = require('./notes');
 
 const app = express();
 
@@ -20,6 +21,8 @@ const app = express();
 app.use(helmet()); // Set security HTTP headers
 app.use(mongoSanitize()); // Sanitize data
 app.use(xss()); // Prevent XSS attacks
+app.use(express.json()); // Body parser, reading data from body into req.body
+app.use(express.urlencoded({ extended: true })); // Parse URL-encoded bodies
 
 // Rate limiting
 const limiter = rateLimit({
@@ -59,6 +62,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/properties', propertyRoutes);
+app.use('/api', notesRoutes); // Add notes routes
 
 // Error handling middleware
 app.use((err, req, res, next) => {
